@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "684958603370",
+    "project_id": "perapal-37e8b",
+    "storage_bucket": "perapal-37e8b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:684958603370:android:e123b581681caf97b15213",
+        "android_client_info": {
+          "package_name": "com.example.perapal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpzD5W4gt5WcJn_tXDb0SfbxeJDAYOj60"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
