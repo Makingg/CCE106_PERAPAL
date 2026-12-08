@@ -17,7 +17,7 @@ class Wallet {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  // Converts a Firestore document into a typed Wallet object.
+  
   factory Wallet.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
   ) {

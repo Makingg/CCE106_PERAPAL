@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/wallet.dart';
 import '../providers/wallet_provider.dart';
 import '../utils/validators.dart';
 
+// This form handles both wallet creation and editing.
 class WalletFormScreen extends StatefulWidget {
   const WalletFormScreen({super.key, this.wallet});
 
@@ -41,26 +42,20 @@ class _WalletFormScreenState extends State<WalletFormScreen> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-
     final provider = context.read<WalletProvider>();
     final balance = WalletValidators.parseBalance(_balanceController.text);
-    bool saved;
 
-    if (_isEditing) {
-      saved = await provider.updateWallet(
-        widget.wallet!.copyWith(
-          name: _nameController.text.trim(),
-          balance: balance,
-          updatedAt: DateTime.now(),
-        ),
-      );
-    } else {
-      saved = await provider.createWallet(
-        name: _nameController.text.trim(),
-        currencyCode: _selectedCurrency!,
-        balance: balance,
-      );
-    }
+    final saved = _isEditing
+        ? await provider.updateWallet(widget.wallet!.copyWith(
+            name: _nameController.text.trim(),
+            balance: balance,
+            updatedAt: DateTime.now(),
+          ))
+        : await provider.createWallet(
+            name: _nameController.text.trim(),
+            currencyCode: _selectedCurrency!,
+            balance: balance,
+          );
 
     if (!mounted) return;
     if (saved) {
@@ -77,68 +72,45 @@ class _WalletFormScreenState extends State<WalletFormScreen> {
     final provider = context.watch<WalletProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? 'Edit wallet' : 'Add wallet'),
-      ),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit wallet' : 'Add wallet')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              TextFormField(
-                controller: _nameController,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Wallet name',
-                  hintText: 'e.g. Travel Fund',
-                  border: OutlineInputBorder(),
-                ),
-                validator: WalletValidators.validateName,
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                initialValue: _selectedCurrency,
-                decoration: const InputDecoration(
-                  labelText: 'Currency',
-                  border: OutlineInputBorder(),
-                ),
-                items: supportedCurrencies
-                    .map((currency) => DropdownMenuItem<String>(
-                          value: currency,
-                          child: Text(currency),
-                        ))
-                    .toList(),
-                onChanged: _isEditing
-                    ? null
-                    : (value) => setState(() => _selectedCurrency = value),
-                validator: WalletValidators.validateCurrency,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _balanceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Initial balance',
-                  border: OutlineInputBorder(),
-                  prefixText: ' ',
-                ),
-                validator: WalletValidators.validateBalance,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: provider.isSaving ? null : _save,
-                child: provider.isSaving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(_isEditing ? 'Save changes' : 'Add wallet'),
-              ),
-            ],
-          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+            TextFormField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'Wallet name', hintText: 'e.g. Travel Fund',
+                border: OutlineInputBorder()),
+              validator: WalletValidators.validateName,
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCurrency,
+              decoration: const InputDecoration(labelText: 'Currency', border: OutlineInputBorder()),
+              items: supportedCurrencies
+                  .map((currency) => DropdownMenuItem<String>(value: currency, child: Text(currency)))
+                  .toList(),
+              onChanged: _isEditing ? null : (value) => setState(() => _selectedCurrency = value),
+              validator: WalletValidators.validateCurrency,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _balanceController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Initial balance', border: OutlineInputBorder()),
+              validator: WalletValidators.validateBalance,
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: provider.isSaving ? null : _save,
+              child: provider.isSaving
+                  ? const SizedBox(height: 20, width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(_isEditing ? 'Save changes' : 'Add wallet'),
+            ),
+          ]),
         ),
       ),
     );

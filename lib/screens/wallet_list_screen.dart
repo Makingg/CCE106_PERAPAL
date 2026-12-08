@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/wallet_provider.dart';
@@ -37,14 +37,8 @@ class _WalletListScreenState extends State<WalletListScreen> {
         title: const Text('Delete wallet?'),
         content: Text('Delete "$walletName" permanently?'),
         actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
         ],
       ),
     );
@@ -74,41 +68,27 @@ class _WalletListScreenState extends State<WalletListScreen> {
           body = Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const Icon(Icons.cloud_off_outlined, size: 48),
-                  const SizedBox(height: 12),
-                  Text(
-                    provider.errorMessage!,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: provider.retry,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
-                  ),
-                ],
-              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                const Icon(Icons.cloud_off_outlined, size: 48),
+                const SizedBox(height: 12),
+                Text(provider.errorMessage!, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: provider.retry,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ]),
             ),
           );
         } else if (provider.wallets.isEmpty) {
-          body = Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const Icon(Icons.account_balance_wallet_outlined, size: 56),
-                const SizedBox(height: 12),
-                Text(
-                  'No wallets yet',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                const Text('Tap + to add your first wallet.'),
-              ],
-            ),
-          );
+          body = Center(child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+            const Icon(Icons.account_balance_wallet_outlined, size: 56),
+            const SizedBox(height: 12),
+            Text('No wallets yet', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            const Text('Tap + to add your first wallet.'),
+          ]));
         } else {
           body = RefreshIndicator(
             onRefresh: provider.refreshWallets,
@@ -120,16 +100,10 @@ class _WalletListScreenState extends State<WalletListScreen> {
                 final wallet = provider.wallets[index];
                 return WalletCard(
                   wallet: wallet,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => WalletDetailsScreen(walletId: wallet.id),
-                    ),
-                  ),
-                  onEdit: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => WalletFormScreen(wallet: wallet),
-                    ),
-                  ),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => WalletDetailsScreen(walletId: wallet.id))),
+                  onEdit: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => WalletFormScreen(wallet: wallet))),
                   onDelete: () => _confirmAndDelete(wallet.id, wallet.name),
                 );
               },
@@ -142,11 +116,8 @@ class _WalletListScreenState extends State<WalletListScreen> {
           body: body,
           floatingActionButton: FloatingActionButton(
             tooltip: 'Add wallet',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const WalletFormScreen(),
-              ),
-            ),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const WalletFormScreen())),
             child: const Icon(Icons.add),
           ),
         );
