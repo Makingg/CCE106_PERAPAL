@@ -132,7 +132,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
     if (!mounted) return;
     if (success) {
+      final messenger = ScaffoldMessenger.of(context);
+      final message = isEditing
+          ? 'Transaction updated.'
+          : _type == 'transfer'
+              ? 'Transfer completed.'
+              : 'Transaction saved.';
       Navigator.of(context).pop(true);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     } else if (provider.errorMessage != null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(provider.errorMessage!)));
     }

@@ -94,6 +94,7 @@ class _LockScreenState extends State<LockScreen>
     return Consumer<AppLockProvider>(
       builder: (context, provider, child) {
         final remaining = provider.remainingLockTime.inSeconds;
+        final pinIndicatorColor = Theme.of(context).colorScheme.onSurface;
 
         return Scaffold(
           body: SafeArea(
@@ -126,8 +127,8 @@ class _LockScreenState extends State<LockScreen>
                             margin: const EdgeInsets.symmetric(horizontal: 8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: filled ? Colors.black : Colors.transparent,
-                              border: Border.all(color: Colors.black, width: 2),
+                              color: filled ? pinIndicatorColor : Colors.transparent,
+                              border: Border.all(color: pinIndicatorColor, width: 2),
                             ),
                           );
                         }),

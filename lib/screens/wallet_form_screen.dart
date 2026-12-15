@@ -59,7 +59,11 @@ class _WalletFormScreenState extends State<WalletFormScreen> {
 
     if (!mounted) return;
     if (saved) {
+      final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop(true);
+      messenger.showSnackBar(SnackBar(
+        content: Text(_isEditing ? 'Wallet updated.' : 'Wallet created.'),
+      ));
     } else if (provider.errorMessage != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(provider.errorMessage!)),

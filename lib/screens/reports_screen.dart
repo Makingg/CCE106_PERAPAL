@@ -69,6 +69,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Widget build(BuildContext context) {
     return Consumer2<TransactionProvider, WalletProvider>(
       builder: (context, transactions, wallets, child) {
+        final chartColor = Theme.of(context).colorScheme.primary;
         final monthTransactions = transactions.transactions.where((transaction) {
           return transaction.type == 'cashOut' &&
               transaction.date.year == _month.year &&
@@ -119,15 +120,84 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           ? const Center(child: Text('No cash-out data for this month'))
                           : BarChart(
                               BarChartData(
-                                titlesData: const FlTitlesData(show: false),
+                                maxY: sortedCategories
+                                        .map((entry) => entry.value)
+                                        .reduce((a, b) => a > b ? a : b) *
+                                    1.2,
+                                titlesData: FlTitlesData(
+                                  show: true,
+                                  leftTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  rightTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  topTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  bottomTitles: AxisTitles(
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      reservedSize: 42,
+                                      interval: 1,
+                                      getTitlesWidget: (value, meta) {
+                                        final index = value.toInt();
+                                        if (value != index.toDouble() ||
+                                            index < 0 ||
+                                            index >= sortedCategories.length) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return SideTitleWidget(
+                                          meta: meta,
+                                          child: SizedBox(
+                                            width: 64,
+                                            child: Text(
+                                              sortedCategories[index].key,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              textAlign: TextAlign.center,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelSmall,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
                                 borderData: FlBorderData(show: false),
+                                barTouchData: BarTouchData(
+                                  enabled: true,
+                                  touchTooltipData: BarTouchTooltipData(
+                                    getTooltipItem: (group, groupIndex, rod,
+                                        rodIndex) {
+                                      final entry =
+                                          sortedCategories[group.x.toInt()];
+                                      final currency = _homeCurrency ?? 'PHP';
+                                      final amount = NumberFormat.currency(
+                                        name: currency,
+                                        symbol: '$currency ',
+                                      ).format(entry.value);
+                                      return BarTooltipItem(
+                                        '${entry.key}\n$amount',
+                                        TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onInverseSurface,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
                                 barGroups: List.generate(sortedCategories.length, (index) {
                                   return BarChartGroupData(
                                     x: index,
                                     barRods: <BarChartRodData>[
                                       BarChartRodData(
                                         toY: sortedCategories[index].value,
-                                        color: Colors.black,
+                                        color: chartColor,
                                         width: 20,
                                       ),
                                     ],
@@ -196,7 +266,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                           ),
                                         ),
                                         isCurved: true,
-                                        color: Colors.black,
+                                        color: chartColor,
                                         barWidth: 3,
                                         dotData: const FlDotData(show: false),
                                       ),

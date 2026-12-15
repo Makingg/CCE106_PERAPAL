@@ -77,12 +77,6 @@ class WalletProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final alreadyExists = await _walletService.currencyExists(currencyCode);
-      if (alreadyExists) {
-        _errorMessage = 'A wallet for $currencyCode already exists.';
-        return false;
-      }
-
       final now = DateTime.now();
       await _walletService.createWallet(
         Wallet(

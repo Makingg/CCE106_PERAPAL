@@ -58,6 +58,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Consumer3<DashboardProvider, WalletProvider, TransactionProvider>(
       builder: (context, dashboard, wallets, transactions, child) {
+        final recentTransactions = transactions.transactions
+            .where((transaction) =>
+                transaction.type != 'walletCreated' &&
+                transaction.type != 'walletDeleted')
+            .take(3)
+            .toList();
+
         if (dashboard.errorMessage != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -182,7 +189,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => const HistoryScreen())), child: const Text('See all')),
                       ]),
-                      if (transactions.transactions.isEmpty)
+                      if (recentTransactions.isEmpty)
                         const Card(
                           child: ListTile(
                             leading: Icon(Icons.receipt_long_outlined),
@@ -191,7 +198,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                         )
                       else
-                        for (final transaction in transactions.transactions.take(3))
+                        for (final transaction in recentTransactions)
                           Card(
                             elevation: 0,
                             child: ListTile(

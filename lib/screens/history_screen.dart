@@ -83,7 +83,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
           if (_filter == 'In' && transaction.type != 'cashIn') return false;
           if (_filter == 'Out' && transaction.type != 'cashOut') return false;
+          if (_filter == 'Transfer' && transaction.type != 'transfer') return false;
           if (_filter == 'Exchange' && transaction.type != 'exchange') return false;
+          if (_filter == 'Wallets' &&
+              transaction.type != 'walletCreated' &&
+              transaction.type != 'walletDeleted') {
+            return false;
+          }
 
           if (_dateRange != null) {
             final start = DateTime(_dateRange!.start.year, _dateRange!.start.month, _dateRange!.start.day);
@@ -132,7 +138,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: <Widget>[
-                for (final label in const <String>['All', 'In', 'Out', 'Exchange'])
+                for (final label in const <String>[
+                  'All', 'In', 'Out', 'Transfer', 'Exchange', 'Wallets'
+                ])
                   Padding(padding: const EdgeInsets.only(right: 8), child: FilterChip(
                     label: Text(label),
                     selected: _filter == label,
@@ -166,6 +174,61 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           final walletMatches = wallets.wallets.where((wallet) => wallet.id == transaction.walletId).toList();
                           final walletName = walletMatches.isEmpty ? transaction.currencyCode : walletMatches.first.name;
                           final isIn = transaction.type == 'cashIn';
+                          final isTransfer = transaction.type == 'transfer';
+                          final isWalletCreated = transaction.type == 'walletCreated';
+                          final isWalletDeleted = transaction.type == 'walletDeleted';
+                          final isWalletActivity = isWalletCreated || isWalletDeleted;
+                          final destinationMatches = wallets.wallets
+                              .where((wallet) => wallet.id == transaction.toWalletId)
+                              .toList();
+                          final destinationName = destinationMatches.isEmpty
+                              ? transaction.currencyCode
+                              : destinationMatches.first.name;
+                          final title = isWalletCreated
+                              ? 'Wallet created'
+                              : isWalletDeleted
+                                  ? 'Wallet deleted'
+                                  : isTransfer
+                                      ? 'Transfer'
+                                      : transaction.category;
+                          final subtitle = isWalletActivity
+                              ? transaction.note
+                              : isTransfer
+                                  ? '${walletName} → $destinationName${transaction.note.isEmpty ? '' : ' • ${transaction.note}'}'
+                                  : transaction.note.isEmpty
+                                      ? walletName
+                                      : transaction.note;
+                          final leadingIcon = isWalletActivity
+                              ? Icons.account_balance_wallet_outlined
+                              : isTransfer
+                                  ? Icons.swap_horiz
+                                  : isIn
+                                      ? Icons.arrow_downward
+                                      : Icons.arrow_upward;
+
+                          final card = Card(
+                            elevation: 0,
+                            child: ListTile(
+                              onTap: isWalletActivity
+                                  ? null
+                                  : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                        builder: (_) => AddTransactionScreen(transaction: transaction),
+                                      )),
+                              leading: CircleAvatar(child: Icon(leadingIcon)),
+                              title: Text(title),
+                              subtitle: Text(subtitle),
+                              trailing: Text(
+                                isWalletActivity
+                                    ? (isWalletCreated ? 'Created' : 'Deleted')
+                                    : '${isIn ? '+' : '-'}${transaction.currencyCode} ${transaction.amount.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: isIn ? Colors.green : Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          );
+                          if (isWalletActivity) return card;
 
                           return Dismissible(
                             key: ValueKey<String>(transaction.id),
@@ -192,22 +255,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 messenger.showSnackBar(SnackBar(content: Text(transactions.errorMessage!)));
                               }
                             },
-                            child: Card(
-                              elevation: 0,
-                              child: ListTile(
-                                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                                  builder: (_) => AddTransactionScreen(transaction: transaction))),
-                                leading: CircleAvatar(
-                                  child: Icon(isIn ? Icons.arrow_downward : Icons.arrow_upward),
-                                ),
-                                title: Text(transaction.category),
-                                subtitle: Text(transaction.note.isEmpty ? walletName : transaction.note),
-                                trailing: Text(
-                                  '${isIn ? '+' : '-'}${transaction.currencyCode} ${transaction.amount.toStringAsFixed(2)}',
-                                  style: TextStyle(fontWeight: FontWeight.w700, color: isIn ? Colors.green : Colors.black),
-                                ),
-                              ),
-                            ),
+                            child: card,
                           );
                         });
                         return <Widget>[header, ...cards];

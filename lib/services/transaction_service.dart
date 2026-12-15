@@ -28,7 +28,10 @@ class TransactionService {
       final items = snapshot.docs
           .map(PeraTransaction.fromFirestore)
           .where((transaction) {
-        return transaction.walletId == walletId || transaction.toWalletId == walletId;
+        final isWalletActivity = transaction.type == 'walletCreated' ||
+            transaction.type == 'walletDeleted';
+        return !isWalletActivity &&
+            (transaction.walletId == walletId || transaction.toWalletId == walletId);
       }).toList();
 
       items.sort((a, b) {

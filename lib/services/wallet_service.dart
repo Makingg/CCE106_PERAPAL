@@ -10,6 +10,8 @@ class WalletService {
   final FirebaseFirestore _firestore;
   CollectionReference<Map<String, dynamic>> get _wallets =>
       _firestore.collection('wallets');
+  CollectionReference<Map<String, dynamic>> get _transactions =>
+      _firestore.collection('transactions');
 
   // Streams all wallets in real time, with newest wallets returned first.
   Stream<List<Wallet>> watchWallets() {
@@ -44,37 +46,30 @@ class WalletService {
     }
   }
 
-  // Returns true when another wallet already uses the selected currency.
-  Future<bool> currencyExists(String currencyCode, {String? exceptId}) async {
-    try {
-      final result = await _wallets
-          .where('currencyCode', isEqualTo: currencyCode)
-          .limit(2)
-          .get();
-
-      if (exceptId == null) return result.docs.isNotEmpty;
-      return result.docs.any((document) => document.id != exceptId);
-    } on FirebaseException {
-      rethrow;
-    } catch (_) {
-      throw FirebaseException(
-        plugin: 'cloud_firestore',
-        code: 'unknown',
-        message: 'Could not check currency availability.',
-      );
-    }
-  }
-
   // Creates a wallet and sets both Firestore timestamps.
   Future<void> createWallet(Wallet wallet) async {
     try {
       final now = Timestamp.now();
-      await _wallets.doc().set(<String, dynamic>{
-        'name': wallet.name.trim(),
-        'currencyCode': wallet.currencyCode,
-        'balance': wallet.balance,
-        'createdAt': now,
-        'updatedAt': now,
+      final walletRef = _wallets.doc();
+      final activityRef = _transactions.doc();
+      await _firestore.runTransaction((operation) async {
+        operation.set(walletRef, <String, dynamic>{
+          'name': wallet.name.trim(),
+          'currencyCode': wallet.currencyCode,
+          'balance': wallet.balance,
+          'createdAt': now,
+          'updatedAt': now,
+        });
+        operation.set(activityRef, <String, dynamic>{
+          'walletId': walletRef.id,
+          'type': 'walletCreated',
+          'amount': wallet.balance,
+          'currencyCode': wallet.currencyCode,
+          'category': 'Wallet created',
+          'note': wallet.name.trim(),
+          'date': now,
+          'createdAt': now,
+        });
       });
     } on FirebaseException {
       rethrow;
@@ -109,7 +104,32 @@ class WalletService {
   // Deletes a wallet document after the screen confirms the action.
   Future<void> deleteWallet(String walletId) async {
     try {
-      await _wallets.doc(walletId).delete();
+      final walletRef = _wallets.doc(walletId);
+      final activityRef = _transactions.doc();
+      await _firestore.runTransaction((operation) async {
+        final snapshot = await operation.get(walletRef);
+        if (!snapshot.exists) {
+          throw FirebaseException(
+            plugin: 'cloud_firestore',
+            code: 'not-found',
+            message: 'Wallet not found.',
+          );
+        }
+
+        final data = snapshot.data() ?? <String, dynamic>{};
+        final now = Timestamp.now();
+        operation.set(activityRef, <String, dynamic>{
+          'walletId': walletId,
+          'type': 'walletDeleted',
+          'amount': (data['balance'] as num?)?.toDouble() ?? 0,
+          'currencyCode': data['currencyCode'] as String? ?? '',
+          'category': 'Wallet deleted',
+          'note': data['name'] as String? ?? '',
+          'date': now,
+          'createdAt': now,
+        });
+        operation.delete(walletRef);
+      });
     } on FirebaseException {
       rethrow;
     } catch (_) {
