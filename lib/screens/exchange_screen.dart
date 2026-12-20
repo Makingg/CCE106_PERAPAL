@@ -7,6 +7,7 @@ import '../providers/transaction_provider.dart';
 import '../providers/wallet_provider.dart';
 import '../services/rate_service.dart';
 import '../utils/money.dart';
+import '../utils/money_format.dart';
 import 'exchange_success_screen.dart';
 
 // ExchangeScreen debits one wallet and credits a different-currency wallet.
@@ -98,12 +99,12 @@ class _ExchangeScreenState extends State<ExchangeScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
             Text('Review Exchange', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
-            ListTile(contentPadding: EdgeInsets.zero, title: const Text('Source'), subtitle: Text('${source.name}: ${source.currencyCode} ${source.balance.toStringAsFixed(2)}')),
-            ListTile(contentPadding: EdgeInsets.zero, title: const Text('Amount'), subtitle: Text('${source.currencyCode} ${_amount.toStringAsFixed(2)}')),
+            ListTile(contentPadding: EdgeInsets.zero, title: const Text('Source'), subtitle: Text('${source.name}: ${source.currencyCode} ${formatMoney(source.balance)}')),
+            ListTile(contentPadding: EdgeInsets.zero, title: const Text('Amount'), subtitle: Text('${source.currencyCode} ${formatMoney(_amount)}')),
             ListTile(contentPadding: EdgeInsets.zero, title: const Text('Rate'), subtitle: Text('1 ${source.currencyCode} = ${_rate.toStringAsFixed(2)} ${destination.currencyCode}')),
-            ListTile(contentPadding: EdgeInsets.zero, title: const Text('Receive'), subtitle: Text('${destination.currencyCode} ${_received.toStringAsFixed(2)}')),
-            ListTile(contentPadding: EdgeInsets.zero, title: const Text('New source balance'), subtitle: Text('${source.currencyCode} ${(source.balance - _amount).toStringAsFixed(2)}')),
-            ListTile(contentPadding: EdgeInsets.zero, title: const Text('New destination balance'), subtitle: Text('${destination.currencyCode} ${(destination.balance + _received).toStringAsFixed(2)}')),
+            ListTile(contentPadding: EdgeInsets.zero, title: const Text('Receive'), subtitle: Text('${destination.currencyCode} ${formatMoney(_received)}')),
+            ListTile(contentPadding: EdgeInsets.zero, title: const Text('New source balance'), subtitle: Text('${source.currencyCode} ${formatMoney(source.balance - _amount)}')),
+            ListTile(contentPadding: EdgeInsets.zero, title: const Text('New destination balance'), subtitle: Text('${destination.currencyCode} ${formatMoney(destination.balance + _received)}')),
             const SizedBox(height: 12),
             Row(children: <Widget>[
               Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext, false), child: const Text('Cancel'))),
@@ -180,7 +181,7 @@ class _ExchangeScreenState extends State<ExchangeScreen> {
                             decoration: const InputDecoration(labelText: 'Source wallet', border: OutlineInputBorder()),
                             items: available.map((wallet) => DropdownMenuItem<String>(
                               value: wallet.id,
-                              child: Text('${wallet.name} - ${wallet.currencyCode} ${wallet.balance.toStringAsFixed(2)}'),
+                              child: Text('${wallet.name} - ${wallet.currencyCode} ${formatMoney(wallet.balance)}'),
                             )).toList(),
                             onChanged: (value) {
                               setState(() {
@@ -247,7 +248,7 @@ class _ExchangeScreenState extends State<ExchangeScreen> {
                                   Text('1 ${source.currencyCode} = ${_rate.toStringAsFixed(2)} ${destination.currencyCode}',
                                       style: Theme.of(context).textTheme.titleMedium),
                                   const SizedBox(height: 6),
-                                  Text('Receive ${destination.currencyCode} ${_received.toStringAsFixed(2)}'),
+                                  Text('Receive ${destination.currencyCode} ${formatMoney(_received)}'),
                                   if (_updatedAt != null)
                                     Text('Updated ${DateFormat.yMMMd().add_jm().format(_updatedAt!)}'),
                                 ]),

@@ -56,6 +56,12 @@ class AuthService {
     await _storage.write(key: _biometricKey, value: enabled ? 'true' : 'false');
   }
 
+  Future<void> clearCredentials() async {
+    await _storage.delete(key: _pinHashKey);
+    await _storage.delete(key: _pinSaltKey);
+    await _storage.delete(key: _biometricKey);
+  }
+
   String _hashPin(String pin, String salt) {
     final bytes = utf8.encode('$salt:$pin');
     return sha256.convert(bytes).toString();

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/transaction.dart';
 import '../providers/transaction_provider.dart';
 import '../providers/wallet_provider.dart';
+import '../utils/money_format.dart';
 import 'add_transaction_screen.dart';
 
 // History supports search, filtering, date ranges, grouping, delete/undo, and editing.
@@ -220,7 +221,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               trailing: Text(
                                 isWalletActivity
                                     ? (isWalletCreated ? 'Created' : 'Deleted')
-                                    : '${isIn ? '+' : '-'}${transaction.currencyCode} ${transaction.amount.toStringAsFixed(2)}',
+                                    : '${isIn ? '+' : '-'}${transaction.currencyCode} ${formatMoney(transaction.amount)}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: isIn ? Colors.green : Theme.of(context).colorScheme.onSurface,

@@ -52,5 +52,6 @@ class AppSettingsService {
       }
       await batch.commit();
     }
+    await _firestore.collection('settings').doc('app').delete();
   }
 }

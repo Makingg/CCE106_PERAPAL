@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../providers/converter_provider.dart';
 import '../utils/validators.dart';
+import '../utils/money_format.dart';
+import '../widgets/currency_trend_chart.dart';
 import 'currency_selector_sheet.dart';
 
 // ConvertScreen provides live Frankfurter conversion and favorite pairs.
@@ -133,7 +135,7 @@ class _ConvertScreenState extends State<ConvertScreen> {
                           const SizedBox(height: 8),
                           Row(children: <Widget>[
                             Expanded(child: Text(
-                              provider.result.toStringAsFixed(2),
+                              formatMoney(provider.result),
                               style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800),
                             )),
                             FilledButton(
@@ -147,7 +149,7 @@ class _ConvertScreenState extends State<ConvertScreen> {
                     const SizedBox(height: 16),
                     Center(child: Column(children: <Widget>[
                       Text(provider.rate > 0
-                          ? '1 ${provider.base} = ${provider.rate.toStringAsFixed(2)} ${provider.target}'
+                          ? '1 ${provider.base} = ${provider.rate.toStringAsFixed(4)} ${provider.target}'
                           : 'Rate unavailable'),
                       if (provider.updatedAt != null)
                         Text('Updated ${DateFormat.yMMMd().add_jm().format(provider.updatedAt!)}',
@@ -169,6 +171,14 @@ class _ConvertScreenState extends State<ConvertScreen> {
                           },
                         ),
                     ]),
+                    const SizedBox(height: 12),
+                    Text('Exchange rate history', style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 8),
+                    CurrencyTrendChart(
+                      key: ValueKey('${provider.base}_${provider.target}'),
+                      base: provider.base,
+                      target: provider.target,
+                    ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: provider.isLoading ? null : provider.toggleFavorite,

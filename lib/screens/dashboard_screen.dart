@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../providers/wallet_provider.dart';
+import '../utils/money_format.dart';
 import 'add_transaction_screen.dart';
 import 'convert_screen.dart';
 import 'exchange_screen.dart';
@@ -125,7 +126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Text(
                               dashboard.balanceHidden
                                   ? '••••••'
-                                  : '${dashboard.homeCurrency} ${_total.toStringAsFixed(2)}',
+                                  : '${dashboard.homeCurrency} ${formatMoney(_total)}',
                               style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
                             ),
                           ]),
@@ -164,7 +165,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     const Spacer(),
                                     Text(wallet.name, style: Theme.of(context).textTheme.titleLarge),
                                     const SizedBox(height: 8),
-                                    Text('${wallet.currencyCode} ${wallet.balance.toStringAsFixed(2)}',
+                                    Text('${wallet.currencyCode} ${formatMoney(wallet.balance)}',
                                       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
                                   ]),
                                 ),
@@ -221,7 +222,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               trailing: Text(
                                 '${transaction.type == 'cashIn' ? '+' : '-'}'
                                 '${transaction.currencyCode} '
-                                '${transaction.amount.toStringAsFixed(2)}',
+                                '${formatMoney(transaction.amount)}',
                                 style: const TextStyle(fontWeight: FontWeight.w700),
                               ),
                             ),

@@ -7,6 +7,7 @@ import '../services/app_settings_service.dart';
 import '../services/rate_service.dart';
 import '../services/transaction_service.dart';
 import '../utils/money.dart';
+import '../utils/money_format.dart';
 import 'add_transaction_screen.dart';
 import 'exchange_screen.dart';
 import 'wallet_form_screen.dart';
@@ -171,7 +172,7 @@ class _WalletDetailsScreenState extends State<WalletDetailsScreen> {
                     ? transaction.currencyCode
                     : transaction.note),
                 trailing: Text(
-                  '${isPositive ? '+' : '-'}${signed.$2} ${amount.abs().toStringAsFixed(2)}',
+                  '${isPositive ? '+' : '-'}${signed.$2} ${formatMoney(amount.abs())}',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: isPositive ? Colors.green : Colors.black,
@@ -232,7 +233,7 @@ class _WalletDetailsScreenState extends State<WalletDetailsScreen> {
                 Text(wallet.currencyCode, style: const TextStyle(color: Colors.white70)),
                 const SizedBox(height: 12),
                 Text(
-                  '${wallet.currencyCode} ${wallet.balance.toStringAsFixed(2)}',
+                  '${wallet.currencyCode} ${formatMoney(wallet.balance)}',
                   style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
@@ -246,7 +247,7 @@ class _WalletDetailsScreenState extends State<WalletDetailsScreen> {
                     }
                     if (snapshot.data == null) return const Text('Home value unavailable', style: TextStyle(color: Colors.white70));
                     return Text(
-                      'Home value: ${snapshot.data!.toStringAsFixed(2)}',
+                      'Home value: ${formatMoney(snapshot.data!)}',
                       style: const TextStyle(color: Colors.white70),
                     );
                   },

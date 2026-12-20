@@ -184,6 +184,18 @@ class AppLockProvider extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  Future<void> clearSetup() async {
+    await _authService.clearCredentials();
+    _hasPin = false;
+    _isLocked = false;
+    _biometricEnabled = false;
+    _enteredPin = '';
+    _wrongAttempts = 0;
+    _lockedUntil = null;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||

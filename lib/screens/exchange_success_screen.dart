@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/transaction.dart';
+import '../utils/money_format.dart';
 import 'app_shell_screen.dart';
 
 // ExchangeSuccess confirms the completed Firestore transaction.
@@ -27,9 +28,9 @@ class ExchangeSuccessScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Text('Exchange successful', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 12),
-            Text('${transaction.currencyCode} ${transaction.amount.toStringAsFixed(2)}'),
+            Text('${transaction.currencyCode} ${formatMoney(transaction.amount)}'),
             if (transaction.toAmount != null)
-              Text('Received ${transaction.toAmount!.toStringAsFixed(2)}'),
+              Text('Received ${formatMoney(transaction.toAmount!)}'),
             if (transaction.referenceNo != null) ...<Widget>[
               const SizedBox(height: 12),
               Text('Reference: ${transaction.referenceNo}', style: const TextStyle(fontWeight: FontWeight.w700)),

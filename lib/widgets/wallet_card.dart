@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/wallet.dart';
+import '../utils/money_format.dart';
 
 // A card presents the most important wallet information with edit/delete actions.
 class WalletCard extends StatelessWidget {
@@ -55,7 +56,7 @@ class WalletCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${wallet.currencyCode} ${wallet.balance.toStringAsFixed(2)}',
+                      '${wallet.currencyCode} ${formatMoney(wallet.balance)}',
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ],

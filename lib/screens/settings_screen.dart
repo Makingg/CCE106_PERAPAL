@@ -127,7 +127,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Clear all data?'),
-        content: const Text('This deletes wallets, transactions, and favorite pairs.'),
+        content: const Text('This deletes wallets, transactions, favorite pairs, settings, and your PIN. You will need to set up PeraPal again.'),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Clear')),
@@ -142,9 +142,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     try {
       await _settings.clearAppData();
+      await context.read<AppLockProvider>().clearSetup();
       wallets.retry();
       transactions.retry();
-      messenger.showSnackBar(const SnackBar(content: Text('App data cleared.')));
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(const SnackBar(content: Text('Could not clear app data.')));
